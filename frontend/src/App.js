@@ -1,39 +1,39 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React from "react";
+import "./App.css";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Toaster } from "./components/ui/sonner";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+// Pages
+import SplashScreen from "./pages/SplashScreen";
+import LoginScreen from "./pages/LoginScreen";
+import RegisterScreen from "./pages/RegisterScreen";
+import HomeScreen from "./pages/HomeScreen";
+import PetDetailScreen from "./pages/PetDetailScreen";
+import CreateListingScreen from "./pages/CreateListingScreen";
+import ProfileScreen from "./pages/ProfileScreen";
+import FavoritesScreen from "./pages/FavoritesScreen";
+import MessagesScreen from "./pages/MessagesScreen";
+import ChannelsScreen from "./pages/ChannelsScreen";
+import DoctorScreen from "./pages/DoctorScreen";
+import PetServicesScreen from "./pages/PetServicesScreen";
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+// Components
+import BottomNav from "./components/BottomNav";
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
+// Layout wrapper to conditionally show bottom nav
+const Layout = ({ children }) => {
+  const location = useLocation();
+  
+  // Pages without bottom nav
+  const noNavPages = ['/', '/login', '/register', '/create-listing', '/channels'];
+  const showBottomNav = !noNavPages.includes(location.pathname) && 
+                        !location.pathname.startsWith('/pet/');
+  
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
+    <>
+      {children}
+      {showBottomNav && <BottomNav />}
+    </>
   );
 };
 
@@ -41,12 +41,29 @@ function App() {
   return (
     <div className="App">
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<SplashScreen />} />
+            <Route path="/login" element={<LoginScreen />} />
+            <Route path="/register" element={<RegisterScreen />} />
+            <Route path="/home" element={<HomeScreen />} />
+            <Route path="/pet/:id" element={<PetDetailScreen />} />
+            <Route path="/create-listing" element={<CreateListingScreen />} />
+            <Route path="/profile" element={<ProfileScreen />} />
+            <Route path="/favorites" element={<FavoritesScreen />} />
+            <Route path="/messages" element={<MessagesScreen />} />
+            <Route path="/channels" element={<ChannelsScreen />} />
+            <Route path="/doctor" element={<DoctorScreen />} />
+            <Route path="/pet-services" element={<PetServicesScreen />} />
+            
+            {/* Redirect any unknown routes to splash */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Layout>
       </BrowserRouter>
+      
+      {/* Toast Notifications */}
+      <Toaster />
     </div>
   );
 }
